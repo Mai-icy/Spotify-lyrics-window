@@ -1,0 +1,25 @@
+README.en.md
+  s_fa1943f9a3108e::t_865c50402fb6cf 145
+docs/macos.md
+  s_fa1943f9a3108e::t_865c50402fb6cf 3,40-43
+README.md
+  s_fa1943f9a3108e::t_865c50402fb6cf 145
+requirements.txt
+  s_fa1943f9a3108e::t_865c50402fb6cf 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b9b95ceb86d44b15ca90d33549f0a6613b28ecee",
+  "prompts": {},
+  "sessions": {
+    "s_fa1943f9a3108e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a08a02-0b80-7b91-b9e2-76c300ba2a35",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Maiicy <Maiicy@foxmail.com>"
+    }
+  }
+}
