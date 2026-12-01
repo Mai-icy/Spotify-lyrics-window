@@ -142,7 +142,7 @@ python main.py
 | Linux | QtDBus / MPRIS | 需要桌面会话总线及 Spotify MPRIS 服务 |
 | macOS | MediaRemote / Now Playing | 仅匹配 Spotify 桌面客户端，使用私有接口 |
 
-macOS 自动安装固定版本的 [macos-mediaremote-python](https://pypi.org/project/macos-mediaremote-python/0.1.0a1/)，wheel 包含 Intel / Apple Silicon 原生组件，无需本地 CMake 构建。该包仅在初始化 macOS 媒体会话时按需导入，Windows/Linux 不安装也不导入；后台事件通过 Qt 信号交给主线程。
+macOS 自动安装固定版本的 [macos-mediaremote-python](https://pypi.org/project/macos-mediaremote-python/0.1.0a2/)，wheel 包含 Intel / Apple Silicon 原生组件，无需本地 CMake 构建。该包仅在初始化 macOS 媒体会话时按需导入，Windows/Linux 不安装也不导入；后台事件通过 Qt 信号交给主线程。
 
 该依赖当前为 alpha，私有接口可能随系统更新失效；后端不可用时使用既有 Spotify API 回退，因此仍需配置账号。原生组件、线程与控制边界详见 [macOS 开发说明](./docs/macos.md)。
 

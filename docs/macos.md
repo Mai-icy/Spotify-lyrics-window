@@ -1,6 +1,6 @@
 # macOS MediaRemote backend
 
-The active backend uses `macos-mediaremote-python==0.1.0a1` from PyPI
+The active backend uses `macos-mediaremote-python==0.1.0a2` from PyPI
 (import name: `macos_mediaremote`). Its wheel bundles the native framework and
 upstream Perl script. Python 3.11+ is required. Install with
 `python -m pip install -r requirements.txt`; no local CMake build is needed.
@@ -37,8 +37,10 @@ implicit application-launch behavior. An ownership change after checking can
 still redirect a command or launch a player; successful dispatch is not a player
 acknowledgement.
 
-Version 0.1.0a1 is an alpha release, pins upstream v0.7.7, and preserves its
-initialization ordering. The first snapshot is not a subscription-ready barrier.
+Version 0.1.0a2 is an alpha release and pins upstream v0.9.1, including stream
+synchronization fixes and supported-command validation. Unsupported or disabled
+commands can now fail before dispatch; the existing error handling falls back
+to the Spotify API. The first snapshot is not a subscription-ready barrier.
 The former subscribe-before-snapshot patch is not applied by this integration.
 MediaRemote remains private API and may break after a macOS update. Spotify
 authentication/metadata lookup remain part of the application's fallback workflow.

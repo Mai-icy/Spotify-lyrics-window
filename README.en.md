@@ -142,7 +142,7 @@ python main.py
 | Linux | QtDBus / MPRIS | Requires a desktop session bus and Spotify's MPRIS service |
 | macOS | MediaRemote / Now Playing | Matches Spotify Desktop only; uses private API |
 
-macOS automatically installs the pinned [macos-mediaremote-python](https://pypi.org/project/macos-mediaremote-python/0.1.0a1/) package, whose wheel includes Intel / Apple Silicon native resources without a local CMake build. It is imported on demand when initializing the macOS media session; Windows/Linux neither install nor import it. Background events reach the main thread through Qt signals.
+macOS automatically installs the pinned [macos-mediaremote-python](https://pypi.org/project/macos-mediaremote-python/0.1.0a2/) package, whose wheel includes Intel / Apple Silicon native resources without a local CMake build. It is imported on demand when initializing the macOS media session; Windows/Linux neither install nor import it. Background events reach the main thread through Qt signals.
 
 The dependency is currently alpha, and private APIs can break after system updates. An unavailable backend uses the existing Spotify API fallback, so account configuration is still required. See the [macOS development notes](./docs/macos.md) for native resources, threading, and control limitations.
 
