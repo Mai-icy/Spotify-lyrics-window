@@ -53,21 +53,11 @@ class LrcFile:
         target_dict.clear()
         file_data = content.splitlines()
         for line in file_data:
-            if re.match(r'\[\d\d:\d\d.\d+]', line):
-                if line[9] == ']':
-                    moment = int(line[1:3]) * 60000 + \
-                             int(line[4:6]) * 1000 + int(line[7:9]) * 10
-                    context = line[10:]
-                elif line[10] == ']':
-                    moment = int(line[1:3]) * 60000 + \
-                             int(line[4:6]) * 1000 + int(line[7:10])
-                    context = line[11:]
-                else:
-                    end = line.find(']')
-                    moment_text_list = re.split('[:.]', line[1:end])
-                    moment = int(moment_text_list[0]) * 60000 + \
-                             int(moment_text_list[1]) * 1000 + int(moment_text_list[2])
-                    context = line[end + 1:]
+            match = re.match(r'\[(\d\d):(\d\d)[.:](\d+)]', line)
+            if match:
+                moment = int(match.group(1)) * 60000 + \
+                         int(match.group(2)) * 1000 + int(match.group(3)[:3].ljust(3, '0'))
+                context = line[match.end():]
                 while moment in target_dict.keys():
                     moment += 10
                     logger.debug("检测到重复时间戳，顺延 10ms: %s", moment)
