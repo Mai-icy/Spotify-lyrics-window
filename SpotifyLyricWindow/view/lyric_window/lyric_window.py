@@ -369,7 +369,7 @@ class LyricsWindow(LyricsWindowView):
                                                  is_show_last_lyric=False)
             if not self.lrc_player._show_last_lyric():
                 self.text_show_signal.emit(1, f"{user_current.track_name} - {user_current.artist}", 0)
-                self.text_show_signal.emit(2, "", 0)
+                self.text_show_signal.emit(2, self.tr("无歌词") if self.lrc_player.lrc_file.empty() else "", 0)
             self.lrc_player.set_pause(not user_current.is_playing)
 
     @thread_drive()
