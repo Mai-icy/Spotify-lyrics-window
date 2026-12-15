@@ -71,20 +71,20 @@ class LrcPlayer:
         self._show_last_lyric()
         return available
 
-    def _show_last_lyric(self):
-        """显示上一句非空白的歌词"""
+    def _show_last_lyric(self) -> bool:
+        """显示当前进度之前的非空白歌词，返回是否有可显示的歌词。"""
         lrc_file = self.lrc_file
         if lrc_file.empty():
-            return
-        order = lrc_file.get_order_position(self.get_time())
-        timestamp = lrc_file.get_time(order)
-        lyric_text = lrc_file.trans_non_dict[timestamp]
-        while order != -1 and not lyric_text:
-            order -= 1
+            return False
+        position = self.get_time()
+        order = lrc_file.get_order_position(position)
+        while order >= 0:
             timestamp = lrc_file.get_time(order)
-            lyric_text = lrc_file.trans_non_dict.get(timestamp)
-        if order != -1:
-            self.show_content(order, 0)
+            if timestamp <= position and lrc_file.trans_non_dict[timestamp].strip():
+                self.show_content(order, 0)
+                return True
+            order -= 1
+        return False
 
     def seek_to_position(self, position: int, is_show_last_lyric=True):
         """调整歌词播放进度 position单位：ms"""
@@ -149,8 +149,13 @@ class LyricThread(threading.Thread):
                     self.player.play_done_event_func()  # 发送播放完毕信号
                 self.sleep.wait()
                 continue
+            first_stamp = self.player.lrc_file.get_time(0)
+            if position < first_stamp:  # 首行没有空白占位时，也要等待它的时间戳。
+                self.sleep.wait((first_stamp - position) / 1000)
+                continue
             if next_stamp == -2:
-                self.sleep.wait(0.5)
+                self.player._show_last_lyric()
+                self.sleep.wait(max(0.5, (self.player.duration - 1200 - position) / 1000))
                 continue
 
             if lyric_order < 0:  # 无歌词

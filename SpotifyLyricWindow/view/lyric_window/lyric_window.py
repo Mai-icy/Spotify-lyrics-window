@@ -363,9 +363,13 @@ class LyricsWindow(LyricsWindowView):
             self.set_lyrics_rolling(user_current.is_playing)
 
             if not self.media_session.is_connected() or use_api_position:
-                self.lrc_player.seek_to_position(user_current.progress_ms)
+                self.lrc_player.seek_to_position(user_current.progress_ms, is_show_last_lyric=False)
             elif is_support_macos:
-                self.lrc_player.seek_to_position(self.media_session.get_current_playback_info().position)
+                self.lrc_player.seek_to_position(self.media_session.get_current_playback_info().position,
+                                                 is_show_last_lyric=False)
+            if not self.lrc_player._show_last_lyric():
+                self.text_show_signal.emit(1, f"{user_current.track_name} - {user_current.artist}", 0)
+                self.text_show_signal.emit(2, "", 0)
             self.lrc_player.set_pause(not user_current.is_playing)
 
     @thread_drive()
