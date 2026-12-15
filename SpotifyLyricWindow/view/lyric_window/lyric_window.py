@@ -430,9 +430,6 @@ class LyricsWindow(LyricsWindowView):
 
         auth_url = self.spotify_auth.auth.get_user_auth_url()
         webbrowser.open_new(auth_url)
-        # driver = webdriver.Edge()
-        # driver.get(auth_url)
-
         self.text_show_signal.emit(1, self.tr("请根据页面完成授权"), 0)
         self.text_show_signal.emit(2, self.tr("ヾ(≧ ▽ ≦)ゝ"), 0)
         try:
@@ -442,16 +439,9 @@ class LyricsWindow(LyricsWindowView):
             self.account_enabled_signal.emit(True)
             raise UserError(self.tr("端口8888被占用，请检查端口占用"))
 
-        # driver.get("https://open.spotify.com/get_access_token?reason=transport&productType=web_player")
-        # sp_dc_dict = driver.get_cookie("sp_dc") or {}
-        # sp_dc = sp_dc_dict.get("value")
-        # driver.quit()
-
         self.text_show_signal.emit(1, self.tr("正在获取验证"), 0)
         self.text_show_signal.emit(2, self.tr("ヾ(≧ ▽ ≦)ゝ"), 0)
 
-        # Config.CommonConfig.ClientConfig.sp_dc = sp_dc
-        # 模拟浏览器行为会导致登陆被阻止，放弃自动获取sp_dc的行为，改为用户自己添加。
         self.spotify_auth.auth.get_user_access_token()
         self.text_show_signal.emit(1, self.tr("验证成功！"), 0)
         self.calibration_event()

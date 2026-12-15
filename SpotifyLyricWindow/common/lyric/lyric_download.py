@@ -1,9 +1,7 @@
 #!/usr/bin/python
 # -*- coding:utf-8 -*-
-import requests
-
 from common.api.lyric_api import CloudMusicWebApi, KugouApi, SpotifyApi
-from common.api.exceptions import NoneResultError, NetworkError, UserError
+from common.api.exceptions import NoneResultError, NetworkError
 from common.song_metadata import compare_song_info
 from common.lyric import LyricFileManage
 from common.path import LRC_PATH
@@ -82,8 +80,6 @@ def _download_candidates(candidates, track_name, track_id, min_score, attempted)
 
 def download_lrc(track_name: str, track_id: str, *, min_score=74) -> bool:
     """download lyric by the track_id. Kugou and Cloud Api were used."""
-    file_name = LRC_PATH / f"{track_id}.mrc"
-
     # min_score = 74  # 最低相似度评分
     try:
         spotify_info = spotify_api.search_song_info(track_id)
@@ -123,16 +119,6 @@ def download_lrc(track_name: str, track_id: str, *, min_score=74) -> bool:
                          track_id, song_alias.id)
     else:
         logger.debug('歌词源均不可用，跳过 MusicBrainz: %s', track_id)
-
-    # spotify 歌词 API 暂不支持
-    # try:
-    #     lrc = spotify_api.fetch_song_lyric(track_id)
-    #     if not lrc.empty():
-    #         lrc.save_to_mrc(str(file_name))
-    #         LyricFileManage().set_track_id_map(track_id, track_name)
-    #         return True
-    # except (NetworkError, UserError):
-    #     pass
 
     return False
 

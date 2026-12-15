@@ -252,7 +252,7 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
         self._set_detail_label((self.tr("正在搜索相关歌词，请稍后"), ""))
         self._set_controls_enabled(False)
         self.warning_dialog.hide()
-        apis = {"spotify": self.spotify_api, "kugou": self.kugou_api, "cloud": self.cloud_api}
+        apis = {"kugou": self.kugou_api, "cloud": self.cloud_api}
         self._start_request(partial(self._search_sources, keyword, apis), self._search_done)
 
     @staticmethod
@@ -267,7 +267,7 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
                 results[name] = []
                 errors.append(f"{name}: {QCoreApplication.translate('Errors', str(exc))}")
         rows = []
-        sources = ("kugou", "cloud", "spotify")
+        sources = ("kugou", "cloud")
         for group in zip_longest(*(results[name] for name in sources)):
             for name, data in zip(sources, group):
                 if data is not None:
@@ -334,7 +334,7 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
         self.image_label.setPixmap(pix)
 
     def _source_api(self, source):
-        return {"kugou": self.kugou_api, "spotify": self.spotify_api, "cloud": self.cloud_api}[source]
+        return {"kugou": self.kugou_api, "cloud": self.cloud_api}[source]
 
     def download_event(self, item=None):
         """下载歌词事件"""

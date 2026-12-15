@@ -1,6 +1,5 @@
 fuzzywuzzy==0.18.0
 pynput==1.8.1
-pyotp==2.9.0
 PyQt6==6.11.0
 PyQt6_sip==13.10.0
 requests==2.33.1

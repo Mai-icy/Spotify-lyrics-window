@@ -22,7 +22,6 @@ class Config:
         class ClientConfig:
             client_id: str = ""
             client_secret: str = ""
-            sp_dc: str = ""
             spotify_proxy_ip: str = ""
             cloudmusic_proxy_ip: str = ""
             kugou_proxy_ip: str = ""
