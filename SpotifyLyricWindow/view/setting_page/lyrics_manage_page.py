@@ -265,10 +265,11 @@ class LyricsManagePage(QWidget, Ui_LyricsManage):
         """下载对话框打开事件"""
         if self.download_dialog is None:
             self._init_dialog()
+        item = self.lyrics_listWidget.currentItem()
+        self.download_dialog.set_original_track(item.track_id if item else '', item.text() if item else '')
         self.setting_window.mask_.show()
         self.download_dialog.show()
 
-        item = self.lyrics_listWidget.currentItem()
         if item:
             self.download_dialog.search_lineEdit.setText(item.text())
             self.download_dialog.search_event()

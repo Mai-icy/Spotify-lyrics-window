@@ -44,7 +44,10 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
     def __init__(self, parent=None):
         super(LyricsDownloadDialog, self).__init__(parent)
         self._request_id = 0
+        self._original_request_id = 0
         self.setupUi(self)
+        self.resize(640, 600)
+        self.setMinimumSize(480, 480)
         # Generated forms cap buttons at 80 x 32, clipping longer translations.
         for button in (self.download_button, self.cancel_button, self.search_button):
             button.setMaximumSize(16777215, 16777215)
@@ -62,8 +65,120 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
     def _init_label(self):
         """初始化标签"""
         self.image_label.setScaledContents(True)
-        self.songname_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.singer_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.original_frame = QFrame(self)
+        layout = QGridLayout(self.original_frame)
+        layout.setContentsMargins(0, 0, 0, 8)
+        layout.setVerticalSpacing(4)
+        layout.setHorizontalSpacing(12)
+        layout.setColumnStretch(1, 1)
+        heading = QLabel(self.tr("原歌曲"), self.original_frame)
+        heading.setProperty('role', 'section')
+        layout.addWidget(heading, 0, 0, 1, 2)
+        self.original_image_label = QLabel(self.original_frame)
+        self.original_image_label.setObjectName('settingsCover')
+        self.original_image_label.setFixedSize(64, 64)
+        self.original_image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.original_image_label.setWordWrap(True)
+        layout.addWidget(self.original_image_label, 1, 0, 3, 1)
+        self.original_songname_label = QLabel(self.original_frame)
+        self.original_singer_label = QLabel(self.original_frame)
+        self.original_info_label = QLabel(self.original_frame)
+        for row, label in enumerate((self.original_songname_label, self.original_singer_label,
+                                     self.original_info_label), 1):
+            layout.addWidget(label, row, 1)
+        self.original_info_label.setProperty('role', 'muted')
+        # 在生成的布局上方加入原歌曲信息，不改变搜索和下载控件。
+        grid = self.lyricsdownload_gridLayout
+        for index in reversed(range(grid.count())):
+            row, column, row_span, column_span = grid.getItemPosition(index)
+            item = grid.takeAt(index)
+            grid.addItem(item, row + 1, column, row_span, column_span)
+        grid.addWidget(self.original_frame, 0, 0, 1, 2)
+        grid.setRowStretch(2, 1)
+        self.original_frame.hide()
+
+        self._detail_labels = (self.songname_label, self.singer_label, self.original_songname_label,
+                               self.original_singer_label, self.original_info_label)
+        for label in self._detail_labels:
+            label.setTextFormat(Qt.TextFormat.PlainText)
+            label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+            label.setMinimumWidth(0)
+            label.installEventFilter(self)
+
+    def _set_label_text(self, label, text):
+        """长文本省略显示，完整内容保留在提示中。"""
+        label.setProperty('fullText', text)
+        label.setToolTip(text)
+        label.setText(label.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight,
+                                                    max(0, label.contentsRect().width())))
+
+    def eventFilter(self, watched, event):
+        if event.type() in (QEvent.Type.Resize, QEvent.Type.FontChange) and watched in getattr(self, '_detail_labels', ()):
+            self._set_label_text(watched, watched.property('fullText') or '')
+        return super().eventFilter(watched, event)
+
+    def set_original_track(self, track_id: str, title: str):
+        """独立加载待匹配歌曲，搜索和候选封面请求不影响此信息。"""
+        self._original_request_id += 1
+        self.original_frame.setVisible(bool(track_id))
+        self.original_image_label.clear()
+        self.original_image_label.setText(self.tr("正在获取封面") if track_id else '')
+        self._set_label_text(self.original_songname_label, title)
+        self._set_label_text(self.original_singer_label, '')
+        self._set_label_text(self.original_info_label, self.tr("正在获取歌曲信息") if track_id else '')
+        if not track_id:
+            return
+        task = _DownloadTask(self._original_request_id,
+                             partial(self._fetch_original, self.spotify_api, self.temp_file_manage, track_id))
+        task.result_ready.connect(self._original_done, Qt.ConnectionType.QueuedConnection)
+        thread_manager.add_thread(task)
+        task.start()
+
+    @staticmethod
+    def _fetch_original(api, cache, track_id):
+        try:
+            image = cache.get_temp_image(track_id)
+        except OSError:
+            logger.exception("Cannot read original cover cache")
+            image = None
+        has_image = bool(image and image.getvalue())
+        try:
+            song = api.search_song_info(track_id, download_pic=not has_image, pic_size=64)
+        except NetworkError:
+            # 封面下载失败时，仍尝试保留用于比对的歌曲信息。
+            if has_image:
+                raise
+            song = api.search_song_info(track_id)
+        if not has_image:
+            image = song.picBuffer
+            if image and image.getvalue():
+                try:
+                    cache.save_temp_image(track_id, image)
+                except OSError:
+                    logger.exception("Cannot save original cover cache")
+        return song, image
+
+    @pyqtSlot(int, object, object)
+    def _original_done(self, request_id, result, error):
+        if request_id != self._original_request_id:
+            return
+        if error is not None:
+            self._set_label_text(self.original_info_label, self.tr("原歌曲信息获取失败"))
+            self.original_image_label.setText(self.tr("封面获取失败"))
+            return
+        song, image = result
+        self._set_label_text(self.original_songname_label, song.songName)
+        self._set_label_text(self.original_singer_label, song.singer)
+        self._set_label_text(self.original_info_label,
+                             f"{self.tr('时长')}: {song.duration or '—'}  ·  {self.tr('专辑')}: {song.album or '—'}")
+        pix = QPixmap()
+        if image and pix.loadFromData(image.getvalue()):
+            self.original_image_label.setPixmap(pix.scaled(self.original_image_label.size(),
+                                                          Qt.AspectRatioMode.KeepAspectRatio,
+                                                          Qt.TransformationMode.SmoothTransformation))
+        else:
+            self.original_image_label.setText(self.tr("暂无封面"))
 
     def _init_signal(self):
         """初始化信号"""
@@ -90,6 +205,7 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
 
         self.search_tableWidget.verticalHeader().setVisible(False)
         self.search_tableWidget.setShowGrid(False)
+        self.search_tableWidget.setWordWrap(False)
 
         # 设置表头的默认对齐方式
         self.search_tableWidget.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft)
@@ -263,6 +379,7 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
         # flight. Queued QObject slots auto-disconnect on deletion; a reusable
         # hidden dialog additionally invalidates results from its old session.
         self._request_id += 1
+        self._original_request_id += 1
         super().hideEvent(event)
 
     def showEvent(self, event):
@@ -270,9 +387,9 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
         super().showEvent(event)
 
     def _set_detail_label(self, texts):
-        """设置文本，利于非主线程控制"""
-        self.songname_label.setText(texts[0])
-        self.singer_label.setText(texts[1])
+        """更新候选歌曲或搜索状态。"""
+        self._set_label_text(self.songname_label, texts[0])
+        self._set_label_text(self.singer_label, texts[1])
 
     def _load_result_table_widget(self, result_data):
         """设置搜索结果到表格，利于非主线程控制"""
@@ -281,4 +398,5 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
             for inner_index, inner_data in enumerate(outer_data):
                 item = QTableWidgetItem()
                 item.setText(str(inner_data))
+                item.setToolTip(str(inner_data))
                 self.search_tableWidget.setItem(outer_index, inner_index, item)
