@@ -50,5 +50,6 @@ def test_download_lrc_returns_false_when_all_sources_fail(monkeypatch):
     monkeypatch.setattr(lyric_download.spotify_api, "search_song_info", lambda track_id: make_song("Song", "Artist"))
     monkeypatch.setattr(lyric_download.cloud_api, "search_song_id", lambda track_name: (_ for _ in ()).throw(NetworkError("cloud error")))
     monkeypatch.setattr(lyric_download.kugou_api, "search_song_id", lambda track_name: (_ for _ in ()).throw(NetworkError("kugou error")))
+    monkeypatch.setattr(lyric_download.lrclib_api, "search_song_id", lambda track_name: (_ for _ in ()).throw(NetworkError("lrclib error")))
 
     assert lyric_download.download_lrc("Song - Artist", "track-3", min_score=74) is False

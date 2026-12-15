@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding:utf-8 -*-
-from common.api.lyric_api import CloudMusicWebApi, KugouApi, SpotifyApi
+from common.api.lyric_api import CloudMusicWebApi, KugouApi, SpotifyApi, LrclibApi
 from common.api.exceptions import NoneResultError, NetworkError
 from common.song_metadata import compare_song_info
 from common.lyric import LyricFileManage
@@ -10,6 +10,7 @@ from common.logger import get_logger
 cloud_api = CloudMusicWebApi()
 kugou_api = KugouApi()
 spotify_api = SpotifyApi()
+lrclib_api = LrclibApi()
 logger = get_logger(__name__)
 
 
@@ -35,7 +36,10 @@ def _search_candidates(api, keyword, spotify_info, seen, song_alias=None):
                  compare_song_info(info, spotify_info))
         return score, -abs(duration_seconds(info.duration) - duration)
 
-    songs = sorted(songs[:5], key=rank_song, reverse=True)
+    if api is lrclib_api:
+        songs = [song for song in songs if duration and
+                 abs(duration_seconds(song.duration) - duration) <= 2]
+    songs = sorted(songs if api is lrclib_api else songs[:5], key=rank_song, reverse=True)
     songs = [song for song in songs if song.idOrMd5 not in seen]
     candidates = []
     for song in songs[:3]:
@@ -79,7 +83,7 @@ def _download_candidates(candidates, track_name, track_id, min_score, attempted)
 
 
 def download_lrc(track_name: str, track_id: str, *, min_score=74) -> bool:
-    """download lyric by the track_id. Kugou and Cloud Api were used."""
+    """按歌曲ID下载歌词，网易云和酷狗未命中时使用LRCLIB补充。"""
     # min_score = 74  # 最低相似度评分
     try:
         spotify_info = spotify_api.search_song_info(track_id)
@@ -94,6 +98,14 @@ def download_lrc(track_name: str, track_id: str, *, min_score=74) -> bool:
         candidates.extend(results)
         if available:
             sources.append((api, seen))
+    if _download_candidates(candidates, track_name, track_id, min_score, attempted):
+        return True
+
+    seen = set()
+    results, available = _search_candidates(lrclib_api, track_name, spotify_info, seen)
+    candidates.extend(results)
+    if available:
+        sources.append((lrclib_api, seen))
     if _download_candidates(candidates, track_name, track_id, min_score, attempted):
         return True
 

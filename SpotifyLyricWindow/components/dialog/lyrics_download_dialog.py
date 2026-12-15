@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import *
 from components.raw_ui import Ui_LyricsDownloadDialog
 from components.dialog import WarningDialog
 from components.work_thread import thread_manager
-from common.api.lyric_api import CloudMusicWebApi, KugouApi, SpotifyApi
+from common.api.lyric_api import CloudMusicWebApi, KugouApi, SpotifyApi, LrclibApi
 from common.api.exceptions import NoneResultError, NetworkError, UserError
 from common.temp_manage import TempFileManage
 from common.logger import get_logger
@@ -195,6 +195,7 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
         self.kugou_api = KugouApi()
         self.cloud_api = CloudMusicWebApi()
         self.spotify_api = SpotifyApi()
+        self.lrclib_api = LrclibApi()
 
     def _init_table_widget(self):
         """初始化表格属性"""
@@ -232,7 +233,8 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
         # self.setColumnWidth(0, 380)  # 设置指定列宽
         metrics = self.search_tableWidget.horizontalHeader().fontMetrics()
         self.search_tableWidget.setColumnWidth(2, max(55, metrics.horizontalAdvance(self.tr('时长')) + 16))
-        self.search_tableWidget.setColumnWidth(3, max(55, metrics.horizontalAdvance(self.tr('来源')) + 16))
+        self.search_tableWidget.setColumnWidth(3, max(metrics.horizontalAdvance('LRCLIB'),
+                                                     metrics.horizontalAdvance(self.tr('来源'))) + 16)
 
         self.setAcceptDrops(True)
         self.search_tableWidget.setAcceptDrops(True)  # 允许文件拖入
@@ -252,7 +254,7 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
         self._set_detail_label((self.tr("正在搜索相关歌词，请稍后"), ""))
         self._set_controls_enabled(False)
         self.warning_dialog.hide()
-        apis = {"kugou": self.kugou_api, "cloud": self.cloud_api}
+        apis = {"kugou": self.kugou_api, "cloud": self.cloud_api, "lrclib": self.lrclib_api}
         self._start_request(partial(self._search_sources, keyword, apis), self._search_done)
 
     @staticmethod
@@ -267,7 +269,7 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
                 results[name] = []
                 errors.append(f"{name}: {QCoreApplication.translate('Errors', str(exc))}")
         rows = []
-        sources = ("kugou", "cloud")
+        sources = ("kugou", "cloud", "lrclib")
         for group in zip_longest(*(results[name] for name in sources)):
             for name, data in zip(sources, group):
                 if data is not None:
@@ -298,6 +300,9 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
         self._set_detail_label((title, singer))
         self.image_label.clear()
         self._request_id += 1
+        if source == "lrclib":
+            self.image_label.setText(self.tr("暂无封面"))
+            return
         try:
             image = self.temp_file_manage.get_temp_image(track_id)
         except OSError:
@@ -334,7 +339,7 @@ class LyricsDownloadDialog(QDialog, Ui_LyricsDownloadDialog):
         self.image_label.setPixmap(pix)
 
     def _source_api(self, source):
-        return {"kugou": self.kugou_api, "cloud": self.cloud_api}[source]
+        return {"kugou": self.kugou_api, "cloud": self.cloud_api, "lrclib": self.lrclib_api}[source]
 
     def download_event(self, item=None):
         """下载歌词事件"""
