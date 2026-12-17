@@ -56,7 +56,7 @@ class SpotifyUserAuth:
         try:
             self._fetch_client_access_token()
         except NotImplementedError:
-            raise NotImplementedError("请检查client_id以及client_secret是否正确")
+            raise NotImplementedError("请在「设置 → 常规」填写有效的 Spotify 应用凭据")
 
     def load_proxy_config(self):
         """更新代理，不重新认证或发起网络请求。"""
@@ -128,7 +128,7 @@ class SpotifyUserAuth:
 
     def get_user_access_token(self):
         if not self.auth_code:
-            raise NoAuthError("请先完成用户验证")
+            raise NoAuthError("请点击歌词窗口的「用户授权」按钮完成授权")
         form = {
             "code": self.auth_code,
             "redirect_uri": "http://127.0.0.1:8888/callback",
@@ -151,7 +151,7 @@ class SpotifyUserAuth:
         ).json()
         if not self.user_token_info.get("expires_in"):
             # print(self.user_token_info)  # {'error': 'invalid_grant', 'error_description': 'Refresh token revoked'}
-            raise NoAuthError("请先引导用户完成验证")
+            raise NoAuthError("请点击歌词窗口的「用户授权」按钮完成授权")
         if not self.user_token_info.get("refresh_token"):
             self.user_token_info["refresh_token"] = refresh_token
         self.user_token_info["expires_at"] = int(time.time()) + self.user_token_info["expires_in"]
@@ -176,7 +176,7 @@ class SpotifyUserAuth:
 
     def access_token(self):
         if not self.user_token_info:
-            raise NoAuthError("请先引导用户完成验证")
+            raise NoAuthError("请点击歌词窗口的「用户授权」按钮完成授权")
         if int(time.time()) < self.user_token_info["expires_at"]:
             return self.user_token_info['access_token']
         else:
@@ -201,7 +201,7 @@ class SpotifyUserAuth:
         payload = {"grant_type": "client_credentials"}
         response = requests.post(self.AUTH_TOKEN_URL, headers=self.auth_client_header, data=payload, proxies=self.proxy)
         if response.json().get("error") == 'invalid_client':
-            raise NotImplementedError("请在设置输入您的client_id以及client_secret")
+            raise NotImplementedError("请先在「设置 → 常规」配置 Spotify 连接")
         response.raise_for_status()
         self.client_token_info = response.json()
         self.client_token_info["expires_at"] = int(time.time()) + self.client_token_info["expires_in"]

@@ -36,7 +36,7 @@ class CommonPage(QWidget, Ui_CommonPage):
     def _init_label(self):
         """初始化标签属性"""
         self.register_label.setOpenExternalLinks(True)
-        self.register_label.setText(f'<a href="https://developer.spotify.com/dashboard/">{self.tr("注册client")}</a>')
+        self.register_label.setText(f'<a href="https://developer.spotify.com/dashboard/">{self.tr("打开 Spotify 开发者后台")}</a>')
 
         self.cache_tip_label.setText("")
         self.lyrics_tip_label.setText("")
@@ -59,6 +59,7 @@ class CommonPage(QWidget, Ui_CommonPage):
         self.clear_cache_button.clicked.connect(self._clear_cache_event)
         self.global_offset_doubleSpinBox.valueChanged.connect(self.set_api_offset_event)
         self.confirm_button.clicked.connect(self.confirm_client_event)
+        self.client_toggle_button.toggled.connect(self._client_expanded_event)
         self.default_button.clicked.connect(self.set_default_event)
 
         self.quit_on_close_checkBox.stateChanged.connect(self._quit_on_close_event)
@@ -92,6 +93,7 @@ class CommonPage(QWidget, Ui_CommonPage):
 
         self.id_lineEdit.setText(client_id)
         self.secret_lineEdit.setText(client_secret)
+        self.client_toggle_button.setChecked(not (client_id.strip() and client_secret.strip()))
         for name in ('spotify', 'cloudmusic', 'kugou'):
             getattr(self, f'{name}_proxy_lineEdit').setText(getattr(common_config.ClientConfig, f'{name}_proxy_ip'))
         self.proxy_tip_label.clear()
@@ -101,6 +103,10 @@ class CommonPage(QWidget, Ui_CommonPage):
 
         self.cache_tip_label.setText("")
         self.lyrics_tip_label.setText("")
+
+    def _client_expanded_event(self, expanded: bool):
+        self.client_config_card.setVisible(expanded)
+        self.client_toggle_button.setText(self.tr('收起') if expanded else self.tr('展开配置'))
 
     def confirm_client_event(self):
         """确认输入的client事件"""
@@ -115,8 +121,10 @@ class CommonPage(QWidget, Ui_CommonPage):
             error = ProxyError(self.tr("代理错误，请在常规设置中检查并应用代理设置。"))
             self.lyric_window.error_msg_show_signal.emit(error)
             return
-        self.lyric_window.text_show_signal.emit(1, self.tr("成功设置client配置！"), 0)
-        self.lyric_window.text_show_signal.emit(2, self.tr("♪(^∇^*)"), 0)
+        self.client_toggle_button.setChecked(False)
+        self.lyric_window.text_show_signal.emit(1, self.tr("Spotify 连接配置已应用"), 0)
+        tip = "♪(^∇^*)" if self.auth.user_token_info else "请点击歌词窗口的「用户授权」按钮完成授权"
+        self.lyric_window.text_show_signal.emit(2, self.tr(tip), 0)
         self.lyric_window.delay_calibration()
 
     def set_default_event(self):
