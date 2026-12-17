@@ -187,6 +187,13 @@ class LrcFile:
             available_trans_list.append(TransType.CHINESE)
         return available_trans_list
 
+    def is_instrumental(self) -> bool:
+        """仅将整份原文都是纯音乐提示的歌词识别为纯音乐，避免误判正常歌词。"""
+        lines = [re.sub(r'[\s，,。.!！~～]+', '', text)
+                 for text in self.trans_non_dict.values() if text.strip()]
+        notices = {'纯音乐请欣赏', '纯音乐请您欣赏', '純音樂請欣賞', '純音樂請您欣賞'}
+        return bool(lines) and all(line in notices for line in lines)
+
     def empty(self, lrc_type: TransType = TransType.NON) -> bool:
         target_dict = self.__select_lrc_type(lrc_type)
         if not target_dict:

@@ -74,7 +74,7 @@ class LrcPlayer:
     def _show_last_lyric(self) -> bool:
         """显示当前进度之前的非空白歌词，返回是否有可显示的歌词。"""
         lrc_file = self.lrc_file
-        if lrc_file.empty():
+        if lrc_file.empty() or lrc_file.is_instrumental():
             return False
         position = self.get_time()
         order = lrc_file.get_order_position(position)
@@ -104,6 +104,8 @@ class LrcPlayer:
     def show_content(self, lyric_order, roll_time: int):
         """输出歌词"""
         lrc_file = self.lrc_file
+        if lrc_file.is_instrumental():
+            return
         time_stamp = lrc_file.get_time(lyric_order)
 
         if time_stamp == -1 or not lrc_file.trans_non_dict[time_stamp].strip():
