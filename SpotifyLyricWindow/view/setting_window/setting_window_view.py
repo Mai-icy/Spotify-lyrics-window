@@ -7,12 +7,16 @@ from PyQt6.QtGui import *
 from PyQt6.QtWidgets import *
 
 from common.config import Config
+from common.logger import get_logger
 from components.widget.mask_widget import MaskWidget
 from components.settings_ui import Ui_SettingsWindow, ASSET_PATH, scroll_page
 from view.setting_page.lyric_setting_page import LyricPage
 from view.setting_page.hotkey_setting_page import HotkeysPage
 from view.setting_page.common_setting_page import CommonPage
 from view.setting_page.lyrics_manage_page import LyricsManagePage
+
+
+logger = get_logger(__name__)
 
 
 class SettingWindow(QWidget, Ui_SettingsWindow):
@@ -28,6 +32,12 @@ class SettingWindow(QWidget, Ui_SettingsWindow):
         self._init_signal()
         self._init_style_sheet()
         self.page_listWidget.setCurrentRow(0)
+        self._now_playing_track = None
+        self.now_playing_timer = QTimer(self)
+        self.now_playing_timer.setInterval(500)
+        self.now_playing_timer.timeout.connect(self._refresh_now_playing)
+        for field in (self.now_playing_title_label, self.now_playing_artist_label):
+            field.installEventFilter(self)
 
     def _init_page(self):
         """初始化设置页面"""
@@ -46,6 +56,9 @@ class SettingWindow(QWidget, Ui_SettingsWindow):
     def _init_signal(self):
         """初始化信号"""
         self.page_listWidget.currentRowChanged.connect(self.page_change_event)
+        self.now_playing_button.clicked.connect(self._locate_now_playing)
+        self.lyric_manage_page.set_cover_pixmap_signal.connect(
+            self._now_playing_cover_ready, Qt.ConnectionType.QueuedConnection)
         # 等 Qt 更新系统调色板后再应用主题；窗口销毁时自动断开连接。
         QApplication.styleHints().colorSchemeChanged.connect(
             self._system_theme_event, Qt.ConnectionType.QueuedConnection)
@@ -104,6 +117,83 @@ class SettingWindow(QWidget, Ui_SettingsWindow):
         """切换配置页面"""
         index = self.page_listWidget.row(item)
         self.page_listWidget.setCurrentRow(index)
+
+    def _refresh_now_playing(self):
+        """只读取已有的歌曲快照，不在 UI 线程查询媒体会话或 Spotify API。"""
+        if not self.isVisible() or self.lyric_window is None:
+            return
+        track = self.lyric_window.current_track
+        track_id, title, artist = track
+        editing = not self.lyric_manage_page.lyrics_plainTextEdit.isReadOnly()
+        self.now_playing_button.setEnabled(bool(track_id) and not editing)
+        hint = self.tr('请先完成或取消歌词编辑') if editing else self.tr('在歌词管理中定位当前歌曲')
+        self.now_playing_button.setToolTip('\n'.join(text for text in (title, artist, hint) if text))
+        status = self.tr('已暂停') if self.lyric_window.lrc_player.is_pause else self.tr('播放中')
+        self.now_playing_status_label.setText(status if title else '')
+        if track == self._now_playing_track:
+            return
+        self._now_playing_track = track
+        for field, text in ((self.now_playing_title_label, title or self.tr('暂无播放')),
+                            (self.now_playing_artist_label, artist)):
+            field.setProperty('fullText', text)
+            field.setToolTip(text)
+            self._elide_now_playing(field)
+        self.now_playing_button.setAccessibleName(f"{self.tr('正在播放')}：{title} - {artist}")
+        self.now_playing_cover_label.clear()
+        self.now_playing_cover_label.setText('♪')
+        if track_id:
+            try:
+                image = self.lyric_window.temp_manage.get_temp_image(track_id)
+            except OSError:
+                logger.exception('读取正在播放封面缓存失败')
+                image = None
+            if image and image.getvalue():
+                self._now_playing_cover_ready(track_id, image)
+            elif track_id != self.lyric_manage_page._current_cover_track_id:
+                self.lyric_manage_page.fetch_cover_event(track_id)
+
+    def _elide_now_playing(self, field):
+        field.setText(field.fontMetrics().elidedText(field.property('fullText') or '',
+                                                    Qt.TextElideMode.ElideRight, field.contentsRect().width()))
+
+    def eventFilter(self, watched, event):
+        if (event.type() in (QEvent.Type.Resize, QEvent.Type.FontChange)
+                and watched in (self.now_playing_title_label, self.now_playing_artist_label)):
+            self._elide_now_playing(watched)
+        return super().eventFilter(watched, event)
+
+    @pyqtSlot(str, object)
+    def _now_playing_cover_ready(self, track_id, image):
+        if not self.isVisible() or not self._now_playing_track or track_id != self._now_playing_track[0]:
+            return
+        pix = QPixmap()
+        if image and pix.loadFromData(image.getvalue()):
+            self.now_playing_cover_label.setPixmap(pix.scaled(
+                self.now_playing_cover_label.size(), Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation))
+
+    def _locate_now_playing(self):
+        page = self.lyric_manage_page
+        if not self._now_playing_track or not page.lyrics_plainTextEdit.isReadOnly():
+            return
+        self.page_listWidget.setCurrentRow(3)
+        page.filter_lineEdit.clear()
+        for item in page.lyrics_file_items:
+            if item.track_id == self._now_playing_track[0]:
+                page.lyrics_listWidget.setCurrentItem(item)
+                page.lyrics_listWidget.scrollToItem(item)
+                page.click_file_item_event(item)
+                break
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._refresh_now_playing()
+        self.now_playing_timer.start()
+
+    def hideEvent(self, event):
+        self.now_playing_timer.stop()
+        self._now_playing_track = None
+        super().hideEvent(event)
 
     def set_always_front(self, flag: bool):
         """

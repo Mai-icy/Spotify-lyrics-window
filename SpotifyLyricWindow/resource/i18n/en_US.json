@@ -211,6 +211,12 @@
     "2. 复制应用的 Client ID 和 Client Secret，填入下方后点击「应用连接配置」。": "2. Copy the app’s Client ID and Client Secret into the fields below, then click “Apply credentials”.",
     "3. 返回歌词窗口，点击「用户授权」账号按钮，在浏览器中完成授权，然后在 Spotify 中播放歌曲。": "3. Return to the lyrics window and click “Authorize Spotify”. Complete authorization in your browser, then play a song in Spotify.",
     "收起": "Collapse",
-    "展开配置": "Expand settings"
+    "展开配置": "Expand settings",
+    "正在播放": "Now playing",
+    "暂无播放": "Nothing playing",
+    "播放中": "Playing",
+    "已暂停": "Paused",
+    "在歌词管理中定位当前歌曲": "Find this track in the lyrics library",
+    "请先完成或取消歌词编辑": "Save or cancel your lyric edits first"
   }
 }

@@ -21,6 +21,7 @@ QScrollArea#settingsScroll, QScrollArea#settingsScroll > QWidget > QWidget { bac
 QFrame[settingCard="true"] { background: #ffffff; border: 1px solid #e1e7e4; border-radius: 10px; }
 QFrame[settingRow="true"] { border: none; border-bottom: 1px solid #edf0ee; border-radius: 0; }
 QPushButton { background: #ffffff; color: #41584e; border: 1px solid #d7e0db; border-radius: 6px; padding: 8px 14px; }
+QPushButton#now_playing_button { padding: 0; border-radius: 10px; text-align: left; }
 QPushButton:hover { background: #f0f6f2; border-color: #9fbeae; }
 QPushButton:pressed { background: #e1ede5; }
 QPushButton:focus { border-color: #328766; }

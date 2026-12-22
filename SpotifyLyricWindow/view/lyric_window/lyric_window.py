@@ -141,6 +141,7 @@ class LyricsWindow(LyricsWindowView):
         """初始化其他辅助部件"""
         self._calibration_lock = threading.RLock()
         self._calibration_id = 0
+        self.current_track = ('', '', '')  # 设置页读取的歌曲快照：(id, 歌名, 歌手)。
         self.calibration_error_signal.connect(self._calibration_error_event)
         self.lyric_file_manage = LyricFileManage()
         self.temp_manage = TempFileManage()
@@ -195,6 +196,7 @@ class LyricsWindow(LyricsWindowView):
     def _clear_player_state(self):
         """清空当前歌词上下文，避免旧歌词在无活跃用户时被重新唤起"""
         self._calibration_id += 1
+        self.current_track = ('', '', '')
         self.lrc_player.set_pause(True)
         self.lrc_player.set_track("", 0)
         self.lrc_player.seek_to_position(0, is_show_last_lyric=False)
@@ -207,13 +209,14 @@ class LyricsWindow(LyricsWindowView):
     def media_properties_changed(self, info: MediaPropertiesInfo):
         # Even a cached track switch must invalidate pending API/download work.
         self._calibration_id += 1
+        track_title = f"{info.title} - {info.artist}"
+        track_id = self.lyric_file_manage.get_id(track_title)
+        self.current_track = (track_id or '', info.title or '', info.artist or '')
         if not self._has_active_track():
             self.calibration_event(no_text_show=True)
             return
         self.lrc_player.set_pause(True)
 
-        track_title = f"{info.title} - {info.artist}"
-        track_id = self.lyric_file_manage.get_id(track_title)
         if track_id and not self.lyric_file_manage.get_not_found(track_id):  # 如果可以通过title直接获取id, 则不走api渠道
             playback_info = self.media_session.get_current_playback_info()
             self.lrc_player.set_track(track_id, playback_info.duration)
@@ -516,6 +519,7 @@ class LyricsWindow(LyricsWindowView):
         pos, track_id = user_current.progress_ms, user_current.track_id
         duration = user_current.duration if user_current.duration else 10 * 1000
         self.lrc_player.set_track(track_id, duration)
+        self.current_track = (track_id, user_current.track_name, user_current.artist)
         return user_current
 
     @CatchError
