@@ -1,0 +1,32 @@
+SpotifyLyricWindow/common/api/lyric_api/__init__.py
+  s_fa1943f9a3108e::t_8d1108ded36c5c 6
+SpotifyLyricWindow/resource/i18n/en_US.json
+  s_fa1943f9a3108e::t_8d1108ded36c5c 187-190
+SpotifyLyricWindow/common/api/lyric_api/lrclib_api.py
+  s_fa1943f9a3108e::t_8d1108ded36c5c 1-96,107-164
+  s_fa1943f9a3108e::t_7502d1479a3753 97-106
+  s_fa1943f9a3108e::t_eaa2536b52777c 165
+SpotifyLyricWindow/common/lyric/lyric_download.py
+  s_fa1943f9a3108e::t_32138bdbb32322 3,13,39-42,86,102-108
+  s_fa1943f9a3108e::t_2dc1031cb16000 109
+SpotifyLyricWindow/components/dialog/lyrics_download_dialog.py
+  s_fa1943f9a3108e::t_32138bdbb32322 13,198,236-237,257,272,303-305,342
+tests/test_lyric_download.py
+  s_fa1943f9a3108e::t_b22d9ccf6c9211 53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "93ae96858242155256171debeb1882547655f4cd",
+  "prompts": {},
+  "sessions": {
+    "s_fa1943f9a3108e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a08a02-0b80-7b91-b9e2-76c300ba2a35",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Maiicy <Maiicy@foxmail.com>"
+    }
+  }
+}

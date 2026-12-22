@@ -1,0 +1,22 @@
+SpotifyLyricWindow/common/lyric/lyric_type.py
+  s_fa1943f9a3108e::t_9fda833ca1e1de 56-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a8d477a475e8333a623eec8f056521924694b546",
+  "prompts": {},
+  "sessions": {
+    "s_fa1943f9a3108e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a08a02-0b80-7b91-b9e2-76c300ba2a35",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Maiicy <Maiicy@foxmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_9fda833ca1e1de": 231
+  }
+}

@@ -1,0 +1,21 @@
+SpotifyLyricWindow/common/player/lyric_player.py
+  s_fa1943f9a3108e::t_dce7397b1da2f8 77,107-108
+SpotifyLyricWindow/common/lyric/lyric_type.py
+  s_fa1943f9a3108e::t_dce7397b1da2f8 190-196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "812876d4717030281bc3e0474cd12ab56a6b17f9",
+  "prompts": {},
+  "sessions": {
+    "s_fa1943f9a3108e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a08a02-0b80-7b91-b9e2-76c300ba2a35",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Maiicy <Maiicy@foxmail.com>"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+SpotifyLyricWindow/view/lyric_window/lyric_window.py
+  s_fa1943f9a3108e::t_c4f776598e3166 366,368-372
+SpotifyLyricWindow/common/player/lyric_player.py
+  s_fa1943f9a3108e::t_353878b4931f8a 74
+  s_fa1943f9a3108e::t_42c6b0f5214ed2 157-158
+  s_fa1943f9a3108e::t_c4f776598e3166 75,78-81,83-87,152-154
+  s_fa1943f9a3108e::t_60ba2bbd00d76c 155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "5b4d2922d4fe22fbbe55edfdd4307bdd3fcf0f7b",
+  "prompts": {},
+  "sessions": {
+    "s_fa1943f9a3108e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a08a02-0b80-7b91-b9e2-76c300ba2a35",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Maiicy <Maiicy@foxmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_353878b4931f8a": 238,
+    "t_42c6b0f5214ed2": 239,
+    "t_c4f776598e3166": 237
+  }
+}

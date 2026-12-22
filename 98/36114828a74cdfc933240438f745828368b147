@@ -1,0 +1,25 @@
+README.md
+  s_fa1943f9a3108e::t_32138bdbb32322 162
+archive/spotify_lyrics_api.py
+  s_fa1943f9a3108e::t_42fff4e306132a 1-130
+SpotifyLyricWindow/common/api/lyric_api/spotify_api.py
+  s_fa1943f9a3108e::t_42fff4e306132a 11,14-15
+README.en.md
+  s_fa1943f9a3108e::t_32138bdbb32322 162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "9836114828a74cdfc933240438f745828368b147",
+  "prompts": {},
+  "sessions": {
+    "s_fa1943f9a3108e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a08a02-0b80-7b91-b9e2-76c300ba2a35",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Maiicy <Maiicy@foxmail.com>"
+    }
+  }
+}

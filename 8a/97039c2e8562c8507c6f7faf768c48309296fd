@@ -1,0 +1,22 @@
+SpotifyLyricWindow/resource/i18n/en_US.json
+  s_fa1943f9a3108e::t_6fef3ac6500477 164-168
+SpotifyLyricWindow/components/system_tray_icon/lyric_tray_icon.py
+  s_fa1943f9a3108e::t_6fef3ac6500477 19-23,27-29,33,38-52
+  s_fa1943f9a3108e::t_385532b6b90a85 53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8a97039c2e8562c8507c6f7faf768c48309296fd",
+  "prompts": {},
+  "sessions": {
+    "s_fa1943f9a3108e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a08a02-0b80-7b91-b9e2-76c300ba2a35",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Maiicy <Maiicy@foxmail.com>"
+    }
+  }
+}

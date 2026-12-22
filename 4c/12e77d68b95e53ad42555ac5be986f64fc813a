@@ -1,0 +1,28 @@
+SpotifyLyricWindow/common/lyric/lyric_manage.py
+  s_fa1943f9a3108e::t_aea9eaa6963a85 43-45,149
+tests/conftest.py
+  s_fa1943f9a3108e::t_aea9eaa6963a85 5,13-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "4c12e77d68b95e53ad42555ac5be986f64fc813a",
+  "prompts": {},
+  "sessions": {
+    "s_fa1943f9a3108e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a08a02-0b80-7b91-b9e2-76c300ba2a35",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Maiicy <Maiicy@foxmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_24e0652c7b4210": 270,
+    "t_497c786deb5c78": 270,
+    "t_a8640a88f2bf38": 270,
+    "t_aea9eaa6963a85": 271,
+    "t_e265d93208157f": 270
+  }
+}

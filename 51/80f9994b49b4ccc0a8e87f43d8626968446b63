@@ -1,0 +1,35 @@
+SpotifyLyricWindow/components/settings_ui.py
+  s_fa1943f9a3108e::t_e9252c11e9b737 257,260,265
+  s_fa1943f9a3108e::t_cd66f62330202a 247-256,258
+  s_fa1943f9a3108e::t_da333f7ba71a26 259,261-264,266-279
+SpotifyLyricWindow/resource/i18n/en_US.json
+  s_fa1943f9a3108e::t_da333f7ba71a26 203-211
+  s_fa1943f9a3108e::t_cd66f62330202a 212-214
+SpotifyLyricWindow/view/setting_page/common_setting_page.py
+  s_fa1943f9a3108e::t_cd66f62330202a 62,96,107-110,124,126-127
+  s_fa1943f9a3108e::t_da333f7ba71a26 39,125
+SpotifyLyricWindow/common/api/user_api/user_auth.py
+  s_fa1943f9a3108e::t_da333f7ba71a26 59,131,154,179,204
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "5180f9994b49b4ccc0a8e87f43d8626968446b63",
+  "prompts": {},
+  "sessions": {
+    "s_fa1943f9a3108e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a08a02-0b80-7b91-b9e2-76c300ba2a35",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Maiicy <Maiicy@foxmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_cd66f62330202a": 265,
+    "t_da333f7ba71a26": 264,
+    "t_dce7397b1da2f8": 266,
+    "t_e9252c11e9b737": 264
+  }
+}

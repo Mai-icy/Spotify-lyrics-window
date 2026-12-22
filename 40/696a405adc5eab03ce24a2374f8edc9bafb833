@@ -1,0 +1,31 @@
+SpotifyLyricWindow/resource/ui/settings/settings.qss
+  s_fa1943f9a3108e::t_a8640a88f2bf38 24
+SpotifyLyricWindow/components/settings_ui.py
+  s_fa1943f9a3108e::t_24e0652c7b4210 216,218-243
+  s_fa1943f9a3108e::t_497c786deb5c78 217
+SpotifyLyricWindow/view/setting_window/setting_window_view.py
+  s_fa1943f9a3108e::t_a8640a88f2bf38 132
+  s_fa1943f9a3108e::t_e265d93208157f 129-130
+  s_fa1943f9a3108e::t_24e0652c7b4210 10,19-21,35-40,59-61,121-128,131,133-196
+  s_fa1943f9a3108e::t_e0e66962608e68 197
+SpotifyLyricWindow/resource/i18n/en_US.json
+  s_fa1943f9a3108e::t_a8640a88f2bf38 214-220
+SpotifyLyricWindow/view/lyric_window/lyric_window.py
+  s_fa1943f9a3108e::t_24e0652c7b4210 144,199,212-214,522
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "40696a405adc5eab03ce24a2374f8edc9bafb833",
+  "prompts": {},
+  "sessions": {
+    "s_fa1943f9a3108e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a08a02-0b80-7b91-b9e2-76c300ba2a35",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Maiicy <Maiicy@foxmail.com>"
+    }
+  }
+}
