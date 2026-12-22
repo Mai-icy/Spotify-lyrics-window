@@ -40,7 +40,9 @@ class LyricFileManage:
 
     def __init__(self):
         if not self._is_init:
-            with LYRIC_DATA_FILE_PATH.open(encoding="utf-8") as f:
+            # 绑定读取时的路径，避免全局路径变化后将旧对象的数据写入其他歌词库。
+            self._data_file_path = LYRIC_DATA_FILE_PATH
+            with self._data_file_path.open(encoding="utf-8") as f:
                 self.lyric_data_json = json.load(f)
             keys = ["offset", "no_lyric", "id2title"]
 
@@ -144,7 +146,7 @@ class LyricFileManage:
         return self.lyric_data_json["no_lyric"]
 
     def save_json(self):
-        with LYRIC_DATA_FILE_PATH.open("w", encoding="utf-8") as f:
+        with self._data_file_path.open("w", encoding="utf-8") as f:
             keys = ["offset", "no_lyric", "id2title"]
             save_json = {}
             for base_key in keys:
